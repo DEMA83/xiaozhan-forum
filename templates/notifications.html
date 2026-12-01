@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}消息通知 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card notif-head">
+  <div>
+    <h2>消息通知</h2>
+    <p class="meta">共 {{ total }} 条 · 未读 {{ unread_notifications }}</p>
+  </div>
+  <form method="post" action="{{ url_for('notifications_read') }}">
+    <button type="submit" class="btn-mini">全部标为已读</button>
+  </form>
+</section>
+
+<section class="card notif-list">
+  {% for n in rows %}
+  <a class="notif-row {{ 'unread' if not n.is_read }}" href="{{ url_for('thread', tid=n.thread_id) }}{{ '#reply-' ~ n.reply_id if n.reply_id }}">
+    {% if n.actor_id %}
+      {{ avatar(n.actor_name or '某人', n.actor_avatar or '', n.actor_avatar_file or '', 'sm') }}
+    {% else %}
+      <span class="avatar sm av-gray">匿</span>
+    {% endif %}
+    <span class="notif-text">
+      {% if n.kind == 'reply' %}
+        {% if n.actor_id %}<strong>{{ n.actor_name }}</strong>{% else %}<strong>有人</strong>{% endif %}
+        回复了你的帖子《{{ n.thread_title }}》
+        {% if n.text %}<em>{{ n.text }}</em>{% endif %}
+      {% elif n.kind == 'like' %}
+        {% if n.actor_id %}<strong>{{ n.actor_name }}</strong>{% else %}<strong>有人</strong>{% endif %}
+        赞了你的帖子《{{ n.thread_title }}》
+      {% elif n.kind == 'follow_reply' %}
+        {% if n.actor_id %}<strong>{{ n.actor_name }}</strong>{% else %}<strong>有人</strong>{% endif %}
+        回复了你关注的《{{ n.thread_title }}》
+        {% if n.text %}<em>{{ n.text }}</em>{% endif %}
+      {% elif n.kind == 'mention' %}
+        {% if n.actor_id %}<strong>{{ n.actor_name }}</strong>{% else %}<strong>有人</strong>{% endif %}
+        在《{{ n.thread_title }}》里提到了你
+        {% if n.text %}<em>{{ n.text }}</em>{% endif %}
+      {% elif n.kind == 'follow_post' %}
+        {% if n.actor_id %}<strong>{{ n.actor_name }}</strong> 发布了新帖子{% else %}<strong>你关注的人</strong> 匿名发布了新帖子{% endif %}《{{ n.thread_title }}》
+        {% if n.text %}<em>{{ n.text }}</em>{% endif %}
+      {% endif %}
+      <span class="meta">{{ n.created_at | fmt_time }}</span>
+    </span>
+    {% if not n.is_read %}<span class="dot" title="未读"></span>{% endif %}
+  </a>
+  {% else %}
+  <p class="empty">暂时没有消息，发个帖等别人来互动吧～</p>
+  {% endfor %}
+</section>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for('notifications', page=page-1) }}">← 上一页</a>
+  {% else %}<span class="disabled">← 上一页</span>{% endif %}
+  <span class="pager-info">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('notifications', page=page+1) }}">下一页 →</a>
+  {% else %}<span class="disabled">下一页 →</span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
