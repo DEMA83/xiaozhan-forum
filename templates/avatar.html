@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}我的头像 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card form-card avatar-page">
+  <h2>🙋 我的头像</h2>
+  {% if saved %}<p class="ok-tip">头像换好啦 ✅</p>{% endif %}
+  {% if err %}<p class="error">{{ err }}</p>{% endif %}
+
+  <div class="upload-block">
+    <div class="upload-preview">{{ avatar(user.username, user.avatar, user.avatar_file, 'xl') }}</div>
+    <div class="upload-side">
+      <p class="hint">上传自己的图片当头像：支持 png / jpg / gif / webp / bmp，5MB 以内，会自动裁成方形。</p>
+      <form method="post" action="{{ url_for('avatar_upload') }}" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="file" accept="image/*" required>
+        <button type="submit" class="btn-primary">上传</button>
+      </form>
+      {% if user.avatar_file %}
+      <form method="post" action="{{ url_for('avatar_remove') }}" class="inline-form">
+        <button type="submit" class="btn-ghost">删除自定义头像</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <h3 class="sub-title">或者从下面挑一个</h3>
+  <p class="hint">选一个喜欢的表情当头像，或者用昵称首字（会按名字自动配色）。</p>
+
+  <form method="post">
+    <div class="avatar-grid">
+      {% if user.avatar_file and not user.avatar %}
+      <input type="radio" name="avatar" value="__keep__" checked hidden>
+      {% endif %}
+      <label class="avatar-option">
+        <input type="radio" name="avatar" value="" {{ 'checked' if not user.avatar }}>
+        <span class="avatar lg {{ user.username | avatar_color }}">{{ user.username[0] }}</span>
+        <em>首字</em>
+      </label>
+      {% for p in presets %}
+      <label class="avatar-option">
+        <input type="radio" name="avatar" value="{{ p }}" {{ 'checked' if user.avatar == p }}>
+        <span class="avatar lg {{ user.username | avatar_color }}">{{ p }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">保存</button>
+      <a class="btn-ghost" href="{{ url_for('profile', username=user.username) }}">返回我的主页</a>
+      <a class="link-plain" style="color:var(--brand)" href="{{ url_for('profile_settings') }}">编辑个人资料</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
