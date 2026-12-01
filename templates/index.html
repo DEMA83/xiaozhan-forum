@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block content %}
+<nav class="cats">
+  <a href="{{ url_for('index', sort=sort, tag=tag) }}" class="cat-chip {{ 'active' if not cat }}">全部</a>
+  {% for c in CATEGORIES %}
+  <a href="{{ url_for('index', cat=c, sort=sort, tag=tag) }}" class="cat-chip {{ 'active' if cat == c }}">{{ c }}</a>
+  {% endfor %}
+</nav>
+
+{% if hot_tags %}
+<nav class="tag-cloud">
+  <span class="tag-cloud-label">话题</span>
+  <a href="{{ url_for('index', cat=cat, q=q, sort=sort, tag='') }}" class="tag-chip {{ 'active' if not tag }}">全部</a>
+  {% for name, cnt in hot_tags %}
+  <a href="{{ url_for('index', cat=cat, q=q, sort=sort, tag=name) }}" class="tag-chip {{ 'active' if tag == name }}">#{{ name }} <small>{{ cnt }}</small></a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+<div class="toolbar">
+  <div class="sort-tabs">
+    {% for key, label in SORTS.items() %}
+    <a href="{{ url_for('index', cat=cat, q=q, tag=tag, sort=key) }}"
+       class="sort-tab {{ 'active' if sort == key }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <span class="total-hint">全站 {{ stats.threads }} 帖 · {{ stats.replies }} 回复 · {{ stats.online }} 人在线{% if q or tag %} · 搜到 {{ total }} 条{% endif %}</span>
+  {% if user %}<a class="btn-mini search-history-link" href="{{ url_for('search_history') }}" title="查看我的搜索记录">🔍 搜索记录</a>{% endif %}
+  <a class="btn-mini lucky-btn" href="{{ url_for('random_thread') }}" title="随机看一篇帖子">🎲 手气不错</a>
+</div>
+
+{% if q %}
+<p class="hint">搜索「{{ q }}」的结果 · <a href="{{ url_for('index', cat=cat, tag=tag, sort=sort) }}">清除</a></p>
+{% endif %}
+{% if tag %}
+<p class="hint">话题「#{{ tag }}」 · <a href="{{ url_for('index', cat=cat, q=q, sort=sort) }}">清除</a></p>
+{% endif %}
+
+<section class="thread-list card">
+  <div class="list-head">
+    <span class="col-title">主题</span>
+    <span class="col-cat">版块</span>
+    <span class="col-num">回复</span>
+    <span class="col-num">赞</span>
+    <span class="col-time">最后活动</span>
+  </div>
+  {% for t in threads %}
+  <a class="list-row" href="{{ url_for('thread', tid=t.id) }}">
+    <span class="col-title row-title">
+      {{ avatar(t.author, t.author_avatar or '', t.author_avatar_file or '', 'sm') }}
+      <span class="row-text">
+        <strong>{% if t.is_pinned %}<span class="pin-badge">置顶</span>{% endif %}{% if t.is_featured %}<span class="feature-badge">精华</span>{% endif %}{{ t.title | highlight(q) }}{% if t.edited_at %} <small class="edited">已编辑</small>{% endif %}{% if t.reply_count >= 5 or t.like_count >= 3 %} <span class="hot-badge">🔥 热</span>{% endif %}</strong>
+        <em>{{ t.author | highlight(q) }}{% if t.tags %} · {% for tg in t.tags.split(',') if tg %}#{{ tg }} {% endfor %}{% endif %}</em>
+      </span>
+    </span>
+    <span class="col-cat"><span class="tag">{{ t.category }}</span></span>
+    <span class="col-num {{ 'hot-num' if t.reply_count >= 5 }}">{{ t.reply_count }}</span>
+    <span class="col-num">{{ '♥ ' ~ t.like_count if t.like_count else '—' }}</span>
+    <span class="col-time" title="{{ t.last_active | fmt_datetime }}">{{ t.last_active | fmt_time }}</span>
+  </a>
+  {% else %}
+  <p class="empty">还没有帖子，来 <a href="{{ url_for('new_thread') }}">发第一帖</a> 吧～</p>
+  {% endfor %}
+</section>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}
+  <a href="{{ url_for('index', cat=cat, q=q, tag=tag, sort=sort, page=page-1) }}">← 上一页</a>
+  {% else %}<span class="disabled">← 上一页</span>{% endif %}
+  <span class="pager-info">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}
+  <a href="{{ url_for('index', cat=cat, q=q, tag=tag, sort=sort, page=page+1) }}">下一页 →</a>
+  {% else %}<span class="disabled">下一页 →</span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
