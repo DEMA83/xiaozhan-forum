@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}个人资料 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card form-card profile-settings">
+  <h2>📝 个人资料</h2>
+  {% if saved %}<p class="ok-tip">保存好啦 ✅</p>{% endif %}
+  <form method="post">
+    <label>用户名
+      <input type="text" value="{{ user.username }}" disabled>
+    </label>
+    <label>个人简介（最多 200 字，会显示在你的主页上）
+      <textarea name="bio" rows="4" maxlength="200" placeholder="一句话介绍自己">{{ user.bio }}</textarea>
+    </label>
+    <label>个性签名（最多 100 字，会显示在你发的帖子和回复末尾）
+      <input type="text" name="signature" maxlength="100" placeholder="例如：慢慢来，比较快。"
+             value="{{ user.signature }}">
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">保存</button>
+      <a class="btn-ghost" href="{{ url_for('profile', username=user.username) }}">返回主页</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
