@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}关注动态 · 小站论坛{% endblock %}
+{% block content %}
+<div class="toolbar feed-toolbar">
+  <h2>📰 关注动态</h2>
+  <span class="total-hint">关注了 {{ following_count }} 人 · {{ total }} 条主题</span>
+</div>
+
+{% if following_count == 0 %}
+<section class="card empty-card">
+  <p class="empty">你还没有关注任何人。去 <a href="{{ url_for('index') }}">逛逛帖子</a>，点开头像关注感兴趣的作者吧～</p>
+</section>
+{% else %}
+<section class="thread-list card">
+  <div class="list-head">
+    <span class="col-title">主题</span>
+    <span class="col-cat">版块</span>
+    <span class="col-num">回复</span>
+    <span class="col-num">赞</span>
+    <span class="col-time">发布于</span>
+  </div>
+  {% for t in rows %}
+  <a class="list-row" href="{{ url_for('thread', tid=t.id) }}">
+    <span class="col-title row-title">
+      {{ avatar(t.author, t.author_avatar or '', t.author_avatar_file or '', 'sm') }}
+      <span class="row-text">
+        <strong>{{ t.title }}</strong>
+        <em>{{ t.author }} · {{ t.created_at | fmt_time }}</em>
+      </span>
+    </span>
+    <span class="col-cat"><span class="tag">{{ t.category }}</span></span>
+    <span class="col-num">{{ t.reply_count }}</span>
+    <span class="col-num">{{ '♥ ' ~ t.like_count if t.like_count else '—' }}</span>
+    <span class="col-time" title="{{ t.created_at | fmt_datetime }}">{{ t.created_at | fmt_time }}</span>
+  </a>
+  {% else %}
+  <p class="empty">你关注的人还没发帖，过会儿再来看看～</p>
+  {% endfor %}
+</section>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for('feed', page=page-1) }}">← 上一页</a>
+  {% else %}<span class="disabled">← 上一页</span>{% endif %}
+  <span class="pager-info">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('feed', page=page+1) }}">下一页 →</a>
+  {% else %}<span class="disabled">下一页 →</span>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endblock %}
