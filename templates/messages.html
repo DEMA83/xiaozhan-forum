@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}私信 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card messages-card">
+  <h2>✉ 私信</h2>
+  {% for c in chats %}
+  <a class="chat-row" href="{{ url_for('conversation', other_id=c.other.id) }}">
+    {{ avatar(c.other.username, c.other.avatar, c.other.avatar_file, 'sm') }}
+    <span class="chat-info">
+      <strong>{{ c.other.username }}</strong>
+      <em>{{ c.last.content[:70] }}</em>
+    </span>
+    <span class="meta">{{ c.last.created_at | fmt_time }}</span>
+    {% if c.unread %}<span class="badge-inline">{{ c.unread }}</span>{% endif %}
+  </a>
+  {% else %}
+  <p class="empty">还没有私信。去别人的主页点「发私信」聊聊吧。</p>
+  {% endfor %}
+</section>
+{% endblock %}
