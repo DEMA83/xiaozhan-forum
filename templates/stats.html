@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}全站统计 · 小站论坛{% endblock %}
+{% block content %}
+<h2 class="page-title">📊 全站统计</h2>
+
+<section class="stat-grid">
+  <div class="stat-card"><strong>{{ overview.users }}</strong><span>注册用户</span></div>
+  <div class="stat-card"><strong>{{ overview.threads }}</strong><span>主题帖</span></div>
+  <div class="stat-card"><strong>{{ overview.replies }}</strong><span>回复</span></div>
+  <div class="stat-card"><strong>{{ overview.likes }}</strong><span>点赞</span></div>
+  <div class="stat-card"><strong>{{ overview.favorites }}</strong><span>收藏</span></div>
+  <div class="stat-card"><strong>{{ overview.online }}</strong><span>当前在线</span></div>
+</section>
+
+<p class="hint">今日新增 {{ overview.today_threads }} 帖 · {{ overview.today_replies }} 回复；近 7 天新增 {{ overview.week_threads }} 帖。</p>
+
+<div class="stats-columns">
+  <section class="card stats-panel">
+    <h3>🏆 活跃贡献榜</h3>
+    {% for u in top_users %}
+    <a class="rank-row" href="{{ url_for('profile', username=u.username) }}">
+      <span class="rank-no {{ 'top' if loop.index <= 3 }}">{{ loop.index }}</span>
+      {{ avatar(u.username, u.avatar or '', u.avatar_file or '', 'sm') }}
+      <span class="rank-main">
+        <strong>{{ u.username }}</strong>
+        <em>{{ u.thread_count }} 帖 · {{ u.reply_count }} 回复 · {{ u.points }} 积分</em>
+        <span class="rank-bar"><i style="width: {{ ((u.thread_count + u.reply_count) * 100 // max_posts) }}%"></i></span>
+      </span>
+    </a>
+    {% else %}
+    <p class="empty">还没有贡献数据</p>
+    {% endfor %}
+  </section>
+
+  <section class="card stats-panel">
+    <h3>📁 版块分布</h3>
+    {% for c in cats %}
+    <div class="cat-stat-row">
+      <div class="cat-stat-label"><span>{{ c.category }}</span><span>{{ c.c }} 帖</span></div>
+      <div class="stat-bar"><i style="width: {{ c.c * 100 // max_cat }}%"></i></div>
+    </div>
+    {% else %}
+    <p class="empty">还没有帖子</p>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card stats-panel">
+  <h3>🔍 热门搜索</h3>
+  {% for k in hot_keywords %}
+  <a class="keyword-chip" href="{{ url_for('index', q=k.keyword) }}">{{ k.keyword }} <small>{{ k.c }}</small></a>
+  {% else %}
+  <p class="empty">暂无搜索数据</p>
+  {% endfor %}
+</section>
+
+<section class="card stats-panel">
+  <h3>🔥 热门主题</h3>
+  {% for t in hot %}
+  <a class="hot-row" href="{{ url_for('thread', tid=t.id) }}">
+    <strong>{{ t.title }}</strong>
+    <span class="meta">{{ t.like_count }} 赞 · {{ t.reply_count }} 回复</span>
+  </a>
+  {% else %}
+  <p class="empty">还没有帖子</p>
+  {% endfor %}
+</section>
+{% endblock %}
