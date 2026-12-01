@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ person.username }}的访客 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card follow-head">
+  <h2><a href="{{ url_for('profile', username=person.username) }}">{{ person.username }}</a> 的访客记录</h2>
+  <p class="hint">最近访问过 TA 主页的人，最多显示 100 位。</p>
+</section>
+
+<section class="card follow-list">
+  {% for p in rows %}
+  <div class="follow-row">
+    <a class="follow-user" href="{{ url_for('profile', username=p.username) }}">
+      {{ avatar(p.username, p.avatar or '', p.avatar_file or '', 'sm') }}
+      <span class="follow-user-info">
+        <strong>{{ p.username }}</strong>
+        <em>{{ p.visited_at | fmt_datetime }}</em>
+      </span>
+    </a>
+  </div>
+  {% else %}
+  <p class="empty">还没有访客记录</p>
+  {% endfor %}
+</section>
+{% endblock %}
