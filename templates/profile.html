@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ person.username }} 的主页 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card profile-head">
+  {{ avatar(person.username, person.avatar, person.avatar_file, 'xl') }}
+  <div class="profile-info">
+    <h1>{{ person.username }} <span class="online-state {{ 'on' if is_online }}"><i></i>{{ '在线' if is_online else '离线' }}</span></h1>
+    <p class="meta">加入于 {{ person.created_at | fmt_date }}</p>
+    {% if person.bio %}<p class="bio">{{ person.bio }}</p>{% endif %}
+    {% if person.signature %}<p class="signature">—— {{ person.signature }}</p>{% endif %}
+    <div class="stats">
+      <span><strong>Lv.{{ level }}</strong> 等级</span>
+      <span><strong>{{ total }}</strong> 主题</span>
+      <span><strong>{{ reply_count }}</strong> 回复</span>
+      <span><strong>{{ like_total }}</strong> 获赞</span>
+      <span><a href="{{ url_for('followers', username=person.username) }}"><strong>{{ follower_count }}</strong> 粉丝</a></span>
+      <span><a href="{{ url_for('following', username=person.username) }}"><strong>{{ following_count }}</strong> 关注</a></span>
+      <span><a href="{{ url_for('checkin_page') }}"><strong>{{ points }}</strong> 积分</a></span>
+      <span><a href="{{ url_for('checkin_page') }}"><strong>{{ streak }}</strong> 连续签到</a></span>
+      <span><a href="{{ url_for('visitor_list', username=person.username) }}">访客记录</a></span>
+    </div>
+    {% set earned_badges = badges | selectattr('earned') | list %}
+    {% if earned_badges %}
+    <div class="profile-badges" title="已解锁 {{ earned_badges|length }} 枚成就徽章">
+      {% for b in earned_badges %}<span class="profile-badge" title="{{ b.name }}：{{ b.desc }}">{{ b.icon }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="profile-buttons">
+    {% if user and user.id == person.id %}
+    <a class="btn-ghost" href="{{ url_for('avatar_settings') }}">修改头像</a>
+    <a class="btn-ghost" href="{{ url_for('profile_settings') }}">编辑资料</a>
+    <a class="btn-ghost" href="{{ url_for('block_settings') }}">屏蔽管理</a>
+    {% elif user %}
+    <form method="post" action="{{ url_for('follow_user', username=person.username) }}" class="inline-form">
+      <button type="submit" class="btn-primary follow-user-btn {{ 'following' if is_following }}">
+        {{ '✓ 已关注' if is_following else '＋ 关注' }}
+      </button>
+    </form>
+    <a class="btn-ghost" href="{{ url_for('conversation', other_id=person.id) }}">✉ 发私信</a>
+    <form method="post" action="{{ url_for('block_user', username=person.username) }}" class="inline-form">
+      <button type="submit" class="btn-ghost block-btn">{{ '解除屏蔽' if is_blocked else '屏蔽 TA' }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if recent_visitors %}
+  <div class="recent-visitors">
+    <span class="rv-label">最近访客</span>
+    {% for v in recent_visitors %}
+    <a href="{{ url_for('profile', username=v.username) }}" title="{{ v.username }} · {{ v.visited_at | fmt_time }}">
+      {{ avatar(v.username, v.avatar or '', v.avatar_file or '', 'sm') }}
+    </a>
+    {% endfor %}
+    <a class="rv-more" href="{{ url_for('visitor_list', username=person.username) }}">全部 →</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="profile-section">
+  <h2>TA 发布的主题</h2>
+  <div class="card thread-list">
+    {% for t in threads %}
+    <a class="list-row simple" href="{{ url_for('thread', tid=t.id) }}">
+      <span class="col-title row-title">
+        {{ avatar(t.author, t.author_avatar or '', t.author_avatar_file or '', 'sm') }}
+        <span class="row-text">
+          <strong>{{ t.title }}</strong>
+          <em>{{ t.category }} · {{ t.created_at | fmt_time }}</em>
+        </span>
+      </span>
+      <span class="col-num">{{ t.reply_count }} 回复</span>
+      <span class="col-num">{{ '♥ ' ~ t.like_count if t.like_count else '' }}</span>
+    </a>
+    {% else %}
+    <p class="empty">还没有发过主题。</p>
+    {% endfor %}
+  </div>
+  {% if pages > 1 %}
+  <nav class="pager">
+    {% if page > 1 %}<a href="{{ url_for('profile', username=person.username, page=page-1) }}">← 上一页</a>
+    {% else %}<span class="disabled">← 上一页</span>{% endif %}
+    <span class="pager-info">{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('profile', username=person.username, page=page+1) }}">下一页 →</a>
+    {% else %}<span class="disabled">下一页 →</span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<section class="profile-section">
+  <h2>最近回复</h2>
+  {% for r in recent_replies %}
+  <div class="card mini-reply">
+    <a class="mini-reply-title" href="{{ url_for('thread', tid=r.thread_id) }}">回复了《{{ r.thread_title }}》</a>
+    <p class="mini-reply-body">{{ r.content[:90] }}{{ '…' if r.content|length > 90 }}</p>
+    <span class="meta">{{ r.created_at | fmt_time }}</span>
+  </div>
+  {% else %}
+  <p class="empty">还没有回复过别人。</p>
+  {% endfor %}
+</section>
+{% endblock %}
