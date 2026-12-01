@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}屏蔽管理 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>🛡 屏蔽管理</h2>
+  <p class="meta">屏蔽后，对方发布的帖子、回复和私信都会从你的视野里隐藏。</p>
+</section>
+
+<section class="card follow-list">
+  {% for p in rows %}
+  <div class="follow-row">
+    <a class="follow-user" href="{{ url_for('profile', username=p.username) }}">
+      {{ avatar(p.username, p.avatar, p.avatar_file, 'sm') }}
+      <span class="follow-user-info"><strong>{{ p.username }}</strong><em>已屏蔽</em></span>
+    </a>
+    <form method="post" action="{{ url_for('block_user', username=p.username) }}" class="inline-form">
+      <button type="submit" class="btn-mini">解除屏蔽</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="empty">你还没有屏蔽任何人。</p>
+  {% endfor %}
+</section>
+{% endblock %}
