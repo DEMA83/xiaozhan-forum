@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}每日签到 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card checkin-hero">
+  <div class="checkin-score">
+    <span class="checkin-emoji">📅</span>
+    <div>
+      <h2>每日签到</h2>
+      <p class="meta">连续签到越多，积分奖励越高（最高每天 +12）</p>
+    </div>
+  </div>
+  <div class="checkin-stats">
+    <div><strong>{{ points }}</strong><span>当前积分</span></div>
+    <div><strong>{{ streak }}</strong><span>连续签到</span></div>
+    <div><strong>{{ max_streak }}</strong><span>最长连续</span></div>
+  </div>
+  {% if checked %}
+  <button type="button" class="btn-primary checkin-btn" disabled>✓ 今日已签到</button>
+  {% else %}
+  <form method="post" action="{{ url_for('checkin') }}">
+    <button type="submit" class="btn-primary checkin-btn">📆 签到领积分</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card checkin-week">
+  <h3>最近 7 天</h3>
+  <div class="week-grid">
+    {% for d in calendar %}
+    <div class="week-day {{ 'signed' if d.points else '' }}">
+      <span class="week-date">{{ d.day[-5:] }}</span>
+      <span class="week-mark">{{ '✓' if d.points else '·' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>🏆 积分排行榜</h3>
+  <div class="leader-list">
+    {% for p in leaders %}
+    <a class="leader-row" href="{{ url_for('profile', username=p.username) }}">
+      <span class="leader-rank">{{ loop.index }}</span>
+      {{ avatar(p.username, p.avatar, p.avatar_file, 'sm') }}
+      <span class="leader-name">{{ p.username }}</span>
+      <span class="leader-streak">🔥 {{ p.checkin_streak }} 天</span>
+      <span class="leader-points">{{ p.points }} 分</span>
+    </a>
+    {% else %}
+    <p class="empty">还没有人签到，快来当第一名～</p>
+    {% endfor %}
+  </div>
+  <p class="meta checkin-tip">发帖 +5 · 回帖 +2 · 每日签到 +5 起</p>
+</section>
+{% endblock %}
