@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}站长管理 · 小站论坛{% endblock %}
+{% block content %}
+<h2 class="page-title">⚙️ 站长管理 <small>共 {{ total }} 帖</small></h2>
+<p class="hint">置顶帖会排在首页最前；精华是对高质量内容的标记，会显示在标题旁。</p>
+
+<section class="card word-manage">
+  <h3>🚫 敏感词过滤</h3>
+  <p class="hint">命中词会自动替换为等长的星号，对发帖、回帖、私信生效。</p>
+  <form method="post" action="{{ url_for('admin_word_add') }}" class="word-add-form">
+    <input type="text" name="word" maxlength="20" placeholder="输入要屏蔽的词" required>
+    <button type="submit" class="btn-mini">添加</button>
+  </form>
+  <div class="word-list">
+    {% for w in words %}
+    <form method="post" action="{{ url_for('admin_word_delete') }}" class="inline-form word-chip-form">
+      <input type="hidden" name="word" value="{{ w.word }}">
+      <button type="submit" class="word-chip" title="点击删除">{{ w.word }} ×</button>
+    </form>
+    {% else %}
+    <span class="meta">暂无敏感词</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card admin-list">
+  {% for t in rows %}
+  <div class="admin-row">
+    {{ avatar(t.author, t.author_avatar or '', t.author_avatar_file or '', 'sm') }}
+    <div class="admin-row-main">
+      <a href="{{ url_for('thread', tid=t.id) }}">
+        {% if t.is_pinned %}<span class="pin-badge">置顶</span>{% endif %}
+        {% if t.is_featured %}<span class="feature-badge">精华</span>{% endif %}
+        {{ t.title }}
+      </a>
+      <p class="meta">{{ t.author }} · {{ t.category }} · {{ t.reply_count }} 回复 · {{ t.like_count }} 赞 · {{ t.created_at | fmt_datetime }}</p>
+    </div>
+    <div class="admin-row-actions">
+      <form method="post" action="{{ url_for('admin_thread_op', tid=t.id, op='pin') }}" class="inline-form">
+        <button type="submit" class="btn-mini {{ 'active' if t.is_pinned }}">{{ '取消置顶' if t.is_pinned else '置顶' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_thread_op', tid=t.id, op='feature') }}" class="inline-form">
+        <button type="submit" class="btn-mini {{ 'active' if t.is_featured }}">{{ '取消精华' if t.is_featured else '加精' }}</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty">还没有帖子</p>
+  {% endfor %}
+</section>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for('admin_panel', page=page-1) }}">← 上一页</a>{% else %}<span class="disabled">← 上一页</span>{% endif %}
+  <span class="pager-info">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('admin_panel', page=page+1) }}">下一页 →</a>{% else %}<span class="disabled">下一页 →</span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
