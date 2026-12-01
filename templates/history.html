@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}浏览历史 · 小站论坛{% endblock %}
+{% block content %}
+<div class="history-head">
+  <h2 class="page-title">🕘 浏览历史</h2>
+  {% if rows %}
+  <form method="post" action="{{ url_for('history_clear') }}"
+        onsubmit="return confirm('确定清空所有浏览记录吗？')">
+    <button type="submit" class="btn-mini">清空记录</button>
+  </form>
+  {% endif %}
+</div>
+<section class="card thread-list">
+  <div class="list-head favorite-head">
+    <span class="col-title">主题</span>
+    <span class="col-cat">版块</span>
+    <span class="col-num">回复</span>
+    <span class="col-time">最近浏览</span>
+  </div>
+  {% for r in rows %}
+  <a class="list-row favorite-row" href="{{ url_for('thread', tid=r.id) }}">
+    <span class="col-title row-title">
+      <span class="row-text">
+        <strong>{{ r.title }}</strong>
+        <em>{{ r.author }}</em>
+      </span>
+    </span>
+    <span class="col-cat"><span class="tag">{{ r.category }}</span></span>
+    <span class="col-num">{{ r.reply_count }}</span>
+    <span class="col-time" title="{{ r.visited_at | fmt_datetime }}">{{ r.visited_at | fmt_time }}</span>
+  </a>
+  {% else %}
+  <p class="empty">还没有浏览记录。看点帖子吧～</p>
+  {% endfor %}
+</section>
+{% endblock %}
