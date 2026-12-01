@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}我的成就 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card achieve-hero">
+  <div class="achieve-trophy">🏅</div>
+  <div>
+    <h2>我的成就</h2>
+    <p class="meta">已解锁 {{ earned_count }} / {{ total }} 枚徽章 · 继续发帖签到解锁更多</p>
+  </div>
+</section>
+
+<section class="badge-grid">
+  {% for b in badges %}
+  <div class="card badge-card {{ 'earned' if b.earned else 'locked' }}">
+    <div class="badge-icon">{{ b.icon }}</div>
+    <div class="badge-info">
+      <strong>{{ b.name }}</strong>
+      <p class="badge-desc">{{ b.desc }}</p>
+      <div class="badge-progress">
+        <div class="badge-bar"><i style="width: {{ (b.cur / b.target * 100) if b.target else 100 }}%"></i></div>
+        <span>{{ b.cur }} / {{ b.target }}</span>
+      </div>
+    </div>
+    {% if b.earned %}<span class="badge-check">✓</span>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}
