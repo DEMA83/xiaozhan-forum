@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}我的收藏 · 小站论坛{% endblock %}
+{% block content %}
+<h2 class="page-title">⭐ 我的收藏</h2>
+<section class="card thread-list">
+  <div class="list-head favorite-head">
+    <span class="col-title">主题</span>
+    <span class="col-cat">版块</span>
+    <span class="col-num">回复</span>
+    <span class="col-time">收藏时间</span>
+  </div>
+  {% for r in rows %}
+  <a class="list-row favorite-row" href="{{ url_for('thread', tid=r.id) }}">
+    <span class="col-title row-title">
+      {{ avatar(r.author, r.author_avatar or '', r.author_avatar_file or '', 'sm') }}
+      <span class="row-text">
+        <strong>{{ r.title }}</strong>
+        <em>{{ r.author }}</em>
+      </span>
+    </span>
+    <span class="col-cat"><span class="tag">{{ r.category }}</span></span>
+    <span class="col-num">{{ r.reply_count }}</span>
+    <span class="col-time">{{ r.created_at | fmt_time }}</span>
+  </a>
+  {% else %}
+  <p class="empty">还没收藏过帖子。看到喜欢的，点帖子下面的 ☆ 就行。</p>
+  {% endfor %}
+</section>
+{% endblock %}
