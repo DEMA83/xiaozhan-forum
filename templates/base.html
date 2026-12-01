@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+{% from "_macros.html" import avatar %}
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}小站论坛{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>try{if(localStorage.getItem('forum_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script src="{{ url_for('static', filename='forum.js') }}" defer></script>
+</head>
+<body data-uid="{{ user.id if user else '' }}">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="{{ url_for('index') }}">💬 小站论坛</a>
+    <form class="search" action="{{ url_for('index') }}" method="get">
+      <input type="hidden" name="cat" value="{{ cat or '' }}">
+      <input type="search" name="q" placeholder="搜索帖子…" value="{{ q or '' }}">
+      <button type="submit">搜索</button>
+    </form>
+    <a class="btn-primary" href="{{ url_for('new_thread') }}">✏️ 发新帖</a>
+    <button type="button" class="theme-toggle" title="切换深色/浅色模式">🌙</button>
+    {% if user %}
+    <span class="user-box">
+      <a class="icon-link" href="{{ url_for('messages') }}" title="私信">✉{% if unread_messages %}<span class="badge">{{ unread_messages }}</span>{% endif %}</a>
+      <a class="icon-link" href="{{ url_for('notifications') }}" title="消息通知">
+        <span class="bell">🔔</span>{% if unread_notifications %}<span class="badge">{{ unread_notifications }}</span>{% endif %}
+      </a>
+      <a class="icon-link feed-link" href="{{ url_for('feed') }}" title="关注动态">📰</a>
+      <a class="icon-link fav-link" href="{{ url_for('favorites') }}" title="我的收藏">☆</a>
+      <a class="icon-link checkin-link" href="{{ url_for('checkin_page') }}" title="每日签到">📅</a>
+      <a class="icon-link achieve-link" href="{{ url_for('achievements') }}" title="我的成就">🏅</a>
+      <a class="icon-link history-link" href="{{ url_for('history') }}" title="浏览历史">🕘</a>
+      <a class="icon-link stats-link" href="{{ url_for('stats_page') }}" title="全站统计">📊</a>
+      {% if is_admin %}<a class="icon-link admin-link" href="{{ url_for('admin_panel') }}" title="站长管理">⚙️</a>{% endif %}
+      <a class="icon-link report-link" href="{{ url_for('reports') }}" title="{{ '举报管理' if is_admin else '我的举报' }}">🚩{% if is_admin and unread_reports %}<span class="badge">{{ unread_reports }}</span>{% endif %}</a>
+      <a class="user-link" href="{{ url_for('profile', username=user.username) }}" title="我的主页">
+        {{ avatar(user.username, user.avatar, user.avatar_file, 'sm') }}
+        <span class="user-name">{{ user.username }}</span>
+      </a>
+      <a class="link-plain" href="{{ url_for('logout') }}">退出</a>
+    </span>
+    {% else %}
+    <span class="user-box">
+      <a class="link-plain" href="{{ url_for('login') }}">登录</a>
+      <a class="link-plain strong" href="{{ url_for('register') }}">注册</a>
+    </span>
+    {% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+{% with flashes = get_flashed_messages() %}
+  {% for msg in flashes %}<p class="flash-tip">{{ msg }}</p>{% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+
+<a href="#" class="to-top" title="回到顶部">↑</a>
+<footer class="site-footer">
+  <div class="wrap">小站论坛 · 友善交流，共同成长
+    <span class="footer-links"><a href="{{ url_for('rss_feed') }}" title="RSS 订阅">RSS</a> · <a href="{{ url_for('sitemap') }}" title="站点地图">站点地图</a></span>
+  </div>
+</footer>
+</body>
+</html>
