@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ person.username }}的{{ '关注' if mode == 'following' else '粉丝' }} · 小站论坛{% endblock %}
+{% block content %}
+<section class="card follow-head">
+  <h2><a href="{{ url_for('profile', username=person.username) }}">{{ person.username }}</a> 的{{ '关注' if mode == 'following' else '粉丝' }}</h2>
+  <nav class="follow-tabs">
+    <a href="{{ url_for('following', username=person.username) }}" class="ftab {{ 'active' if mode == 'following' }}">关注 {{ following_count }}</a>
+    <a href="{{ url_for('followers', username=person.username) }}" class="ftab {{ 'active' if mode == 'followers' }}">粉丝 {{ follower_count }}</a>
+  </nav>
+</section>
+
+<section class="card follow-list">
+  {% for p in rows %}
+  <div class="follow-row">
+    <a class="follow-user" href="{{ url_for('profile', username=p.username) }}">
+      {{ avatar(p.username, p.avatar, p.avatar_file, 'sm') }}
+      <span class="follow-user-info">
+        <strong>{{ p.username }}</strong>
+        <em>{% if p.bio %}{{ p.bio[:50] }}{% else %}这个人很懒，还没写简介{% endif %}</em>
+      </span>
+    </a>
+    {% if user and user.id == p.id %}
+      <span class="meta">（我自己）</span>
+    {% elif user %}
+    <form method="post" action="{{ url_for('follow_user', username=p.username) }}" class="inline-form">
+      <button type="submit" class="btn-mini {{ 'following' if p.id in following_ids }}">{{ '✓ 已关注' if p.id in following_ids else '＋ 关注' }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="empty">{% if mode == 'following' %}还没关注谁，去逛逛帖子吧～{% else %}还没有粉丝，等别人来关注吧～{% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}
