@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ t.title }} · 小站论坛{% endblock %}
+{% block content %}
+<article class="card thread-main">
+  <div class="thread-head">
+    <div class="poster">
+      {{ avatar(t.author, t.author_avatar or '', t.author_avatar_file or '', 'md') }}
+      <div class="poster-info">
+        {% if t.author.startswith('匿名') %}
+        <strong class="poster-name muted-name">{{ t.author }}</strong>
+        {% else %}
+        <a class="poster-name" href="{{ url_for('profile', username=t.author) }}">{{ t.author }}</a>
+        {% endif %}
+        <p class="meta" title="发布于 {{ t.created_at | fmt_datetime }}">发布于 {{ t.created_at | fmt_time }}{% if t.edited_at %} · 已编辑{% endif %}</p>
+      </div>
+      <span class="tag">{{ t.category }}</span>
+      {% for tg in (t.tags or '').split(',') if tg %}
+      <a class="topic-tag" href="{{ url_for('index', tag=tg) }}">#{{ tg }}</a>
+      {% endfor %}
+    </div>
+    <h1>{% if t.is_pinned %}<span class="pin-badge">置顶</span>{% endif %}{% if t.is_featured %}<span class="feature-badge">精华</span>{% endif %}{{ t.title }}</h1>
+  </div>
+  <div class="thread-body">{{ t.content | rich | safe }}</div>
+  {% if t.author_signature %}<p class="signature">—— {{ t.author_signature }}</p>{% endif %}
+  {% if poll %}
+  <section class="poll-box">
+    <h3>📊 {{ poll.question }}</h3>
+    {% if has_voted or not user %}
+    <div class="poll-results">
+      {% for opt in poll_options %}
+      {% set cnt = poll_counts[loop.index0] %}
+      {% set pct = (cnt * 100 // poll_total) if poll_total else 0 %}
+      <div class="poll-result-row">
+        <div class="poll-result-label"><span>{{ opt }}</span><span>{{ pct }}% · {{ cnt }} 票</span></div>
+        <div class="poll-bar"><i style="width: {{ pct }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="meta poll-foot">{{ poll_total }} 人参与{% if not user %} · <a href="{{ url_for('login', next=request.path) }}">登录后投票</a>{% endif %}</p>
+    {% else %}
+    <form method="post" action="{{ url_for('vote_poll', tid=t.id) }}" class="poll-form">
+      {% for opt in poll_options %}
+      <label class="poll-option">
+        <input type="{{ 'checkbox' if poll.multiple else 'radio' }}" name="option" value="{{ loop.index0 }}">
+        <span>{{ opt }}</span>
+      </label>
+      {% endfor %}
+      <button type="submit" class="btn-primary poll-submit">投票</button>
+      {% if poll.multiple %}<span class="meta">可多选</span>{% endif %}
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+  <div class="thread-actions">
+    <form method="post" action="{{ url_for('like_thread', tid=t.id) }}" class="inline-form">
+      <button type="submit" class="like-btn {{ 'liked' if liked }}"
+              title="{{ '取消点赞' if liked else '点个赞' }}">
+        <span class="heart">{{ '♥' if liked else '♡' }}</span>
+        <span>{{ t.like_count }}</span>
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('favorite_thread', tid=t.id) }}" class="inline-form">
+      <button type="submit" class="fav-btn {{ 'faved' if favorited }}"
+              title="{{ '取消收藏' if favorited else '收藏这个帖子' }}">
+        <span>{{ '★' if favorited else '☆' }}</span>
+        <span>{{ '已收藏' if favorited else '收藏' }}</span>
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('subscribe_thread', tid=t.id) }}" class="inline-form">
+      <button type="submit" class="sub-btn {{ 'subed' if subscribed }}"
+              title="{{ '取消关注，不再接收新回复提醒' if subscribed else '关注后，有新回复会通知你' }}">
+        <span>{{ '🔔' if subscribed else '🔕' }}</span>
+        <span>{{ '已关注' if subscribed else '关注' }}</span>
+      </button>
+    </form>
+    {% if user and can_manage(t, user) %}
+    <a class="btn-mini" href="{{ url_for('edit_thread', tid=t.id) }}">编辑</a>
+    <form method="post" action="{{ url_for('delete_thread', tid=t.id) }}" class="inline-form"
+          onsubmit="return confirm('删除后无法恢复，确定删掉这个帖子吗？')">
+      <button type="submit" class="btn-mini danger">删除</button>
+    </form>
+    {% endif %}
+    <button type="button" class="btn-mini share-btn" title="复制帖子链接">🔗 分享</button>
+    {% if user and t.user_id != user.id %}
+    <form method="post" action="{{ url_for('report', kind='thread', target_id=t.id) }}" class="inline-form"
+          onsubmit="return confirm('确定举报这个帖子吗？')">
+      <input type="hidden" name="reason" value="其他">
+      <button type="submit" class="link-btn report-btn" title="举报">🚩 举报</button>
+    </form>
+    {% endif %}
+    <span class="meta views">{{ t.views }} 次浏览</span>
+  </div>
+</article>
+
+{% if prev_t or next_t %}
+<nav class="thread-nav">
+  <span>{% if prev_t %}← <a href="{{ url_for('thread', tid=prev_t.id) }}">上一篇：{{ prev_t.title }}</a>{% else %}<span class="muted">没有更旧的帖子了</span>{% endif %}</span>
+  <span>{% if next_t %}<a href="{{ url_for('thread', tid=next_t.id) }}">下一篇：{{ next_t.title }}</a> →{% else %}<span class="muted">已经是最新啦</span>{% endif %}</span>
+</nav>
+{% endif %}
+
+<section class="replies" id="replies" data-owner="{{ t.author }}">
+  <h3>{{ total_replies }} 条回复
+    <label class="owner-filter"><input type="checkbox" id="only-owner"> 只看楼主</label>
+  </h3>
+  {% for r in replies %}
+  <div class="card reply" id="reply-{{ r.id }}" data-author="{{ r.author }}">
+    <div class="reply-head">
+      {{ avatar(r.author, r.author_avatar or '', r.author_avatar_file or '', 'sm') }}
+      {% if r.author.startswith('匿名') %}
+      <strong class="muted-name">{{ r.author }}</strong>
+      {% else %}
+      <a class="reply-author" href="{{ url_for('profile', username=r.author) }}">{{ r.author }}</a>
+      {% endif %}
+      <span class="meta">{{ r.created_at | fmt_time }}{% if r.edited_at %} · 已编辑{% endif %}</span>
+      <span class="floor">#{{ loop.index }}</span>
+      {% if t.user_id and r.user_id == t.user_id %}<span class="op-badge">楼主</span>{% endif %}
+      <button type="button" class="link-btn quote-btn" data-quote="{{ r.content }}">引用</button>
+      {% if user and r.user_id != user.id %}
+      <form method="post" action="{{ url_for('report', kind='reply', target_id=r.id) }}" class="inline-form report-form"
+            onsubmit="return confirm('确定举报这条回复吗？')">
+        <select name="reason" class="report-select" title="举报理由">
+          <option value="垃圾广告">垃圾广告</option>
+          <option value="人身攻击">人身攻击</option>
+          <option value="色情低俗">色情低俗</option>
+          <option value="无关灌水">无关灌水</option>
+          <option value="其他">其他</option>
+        </select>
+        <button type="submit" class="link-btn report-btn" title="举报">🚩</button>
+      </form>
+      {% endif %}
+      {% if user and can_manage(r, user) %}
+      <a class="link-btn" href="{{ url_for('edit_reply', rid=r.id) }}">编辑</a>
+      <form method="post" action="{{ url_for('delete_reply', rid=r.id) }}" class="inline-form reply-del"
+            onsubmit="return confirm('确定删除这条回复吗？')">
+        <button type="submit" class="link-btn">删除</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="reply-body">{{ r.content | rich | safe }}</div>
+    {% if r.author_signature %}<p class="signature">—— {{ r.author_signature }}</p>{% endif %}
+  </div>
+  {% else %}
+  <p class="empty">还没有人回复，坐个沙发？</p>
+  {% endfor %}
+  {% if reply_pages > 1 %}
+  <nav class="pager reply-pager">
+    {% if reply_page > 1 %}<a href="{{ url_for('thread', tid=t.id, rp=reply_page-1) }}#replies">← 上一页</a>{% else %}<span class="disabled">← 上一页</span>{% endif %}
+    <span class="pager-info">回复 {{ reply_page }} / {{ reply_pages }}</span>
+    {% if reply_page < reply_pages %}<a href="{{ url_for('thread', tid=t.id, rp=reply_page+1) }}#replies">下一页 →</a>{% else %}<span class="disabled">下一页 →</span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<a id="reply"></a>
+<section class="card form-card reply-form">
+  <h3>发表回复</h3>
+  {% if user %}
+  <form method="post">
+    <label>署名
+      <input type="text" value="{{ user.username }}" disabled>
+    </label>
+    <label class="check-line">
+      <input type="checkbox" name="anonymous" value="1">
+      匿名回复（会显示为「匿名用户」）
+    </label>
+    <div class="image-tools">
+      <textarea id="reply-content" name="content" rows="4" placeholder="友善发言哦～支持 **加粗**、`代码`、引用" required></textarea>
+      <div class="editor-tools">
+        <button type="button" class="tool-btn insert-image-btn">🖼 插图</button>
+        <button type="button" class="tool-btn emoji-btn">😀 表情</button>
+        <input type="file" class="image-input" accept="image/*" hidden>
+        <span class="upload-hint">选中「引用」可把对方的话带进来</span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">回复</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="login-tip">登录后才能发言哦～ <a href="{{ url_for('login', next=request.path) }}">去登录</a> 或者 <a href="{{ url_for('register') }}">注册一个</a></p>
+  {% endif %}
+</section>
+{% endblock %}
