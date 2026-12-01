@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑帖子' if editing else '发新帖' }} · 小站论坛{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h2>{{ '✏️ 编辑帖子' if editing else '✏️ 发布新帖' }}</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>标题
+      <input type="text" name="title" maxlength="100" placeholder="一句话说清主题" required
+             value="{{ form.get('title') or (editing.title if editing else '') }}">
+    </label>
+    <div class="form-grid">
+      <label>署名
+        <input type="text" value="{{ editing.author if editing else user.username }}" disabled>
+      </label>
+      <label>版块
+        <select name="category" required>
+          {% set cur = form.get('category') or (editing.category if editing else '') %}
+          {% for c in CATEGORIES %}
+          <option value="{{ c }}" {{ 'selected' if cur == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>话题标签（选填，最多 5 个，逗号或空格分开；正文写 <code>#标签</code> 也会自动识别）
+      <input type="text" name="tags" maxlength="80" placeholder="例如：摄影, 生活, 求助"
+             value="{{ form.get('tags') or (editing.tags if editing else '') }}">
+    </label>
+    <div class="image-tools">
+      <label>正文（支持 **加粗**、`代码`、&gt; 引用、链接）</label>
+      <textarea id="post-content" name="content" rows="9" placeholder="想说什么就说什么，支持换行" required>{{ form.get('content') or (editing.content if editing else '') }}</textarea>
+      <div class="editor-tools">
+        <button type="button" class="tool-btn insert-image-btn">🖼 插图</button>
+        <button type="button" class="tool-btn emoji-btn">😀 表情</button>
+        <input type="file" class="image-input" accept="image/*" hidden>
+        <span class="upload-hint">图片会自动插入到正文末尾</span>
+      </div>
+    </div>
+    {% if not editing %}
+    <details class="poll-editor">
+      <summary>📊 添加投票（可选）</summary>
+      <label>投票问题
+        <input type="text" name="poll_question" maxlength="120" placeholder="例如：你最喜欢哪部作品？"
+               value="{{ form.get('poll_question') or '' }}">
+      </label>
+      <label>选项（每行一个，最多 10 个）
+        <textarea name="poll_options" rows="4" placeholder="选项一&#10;选项二&#10;选项三">{{ form.get('poll_options') or '' }}</textarea>
+      </label>
+      <label class="check-line">
+        <input type="checkbox" name="poll_multiple" value="1">
+        允许多选
+      </label>
+      <p class="hint">至少填写 2 个选项，投票才会显示出来。</p>
+    </details>
+    <label class="check-line">
+      <input type="checkbox" name="anonymous" value="1">
+      匿名发布（帖子会显示为「匿名用户」）
+    </label>
+    {% endif %}
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">{{ '保存修改' if editing else '发布' }}</button>
+      <a class="btn-ghost" href="{{ url_for('thread', tid=editing.id) if editing else url_for('index') }}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
