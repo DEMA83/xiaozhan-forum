@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}举报管理 · 小站论坛{% endblock %}
+{% block content %}
+<h2 class="page-title">🚩 {{ '举报管理' if is_admin else '我的举报' }}</h2>
+{% if is_admin %}<p class="meta">共 {{ rows|length }} 条举报，已处理的排在后面。</p>{% endif %}
+<section class="card report-list">
+  {% for r in rows %}
+  <div class="report-row {{ 'resolved' if r.status == 'resolved' }}">
+    <div class="report-main">
+      <div class="report-top">
+        <strong>{{ r.target_title or ('#' ~ r.target_id) }}</strong>
+        <span class="report-status {{ r.status }}">{{ '已处理' if r.status == 'resolved' else '待处理' }}</span>
+      </div>
+      <p class="report-meta">
+        {% if is_admin %}举报人 <strong>{{ r.reporter_name or '某人' }}</strong> · {% endif %}
+        理由 <span class="tag">{{ r.reason }}</span> · {{ r.created_at | fmt_datetime }}
+      </p>
+    </div>
+    <div class="report-actions">
+      {% if r.target_type == 'thread' %}
+      <a class="btn-mini" href="{{ url_for('thread', tid=r.target_id) }}">查看</a>
+      {% else %}
+      <a class="btn-mini" href="{{ url_for('thread', tid=r.target_id) }}">查看</a>
+      {% endif %}
+      {% if is_admin and r.status != 'resolved' %}
+      <form method="post" action="{{ url_for('report_resolve', rid=r.id) }}" class="inline-form">
+        <button type="submit" class="btn-mini">标记已处理</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="empty">{% if is_admin %}暂时没有举报，社区很和谐～{% else %}你还没有举报过内容。{% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}
