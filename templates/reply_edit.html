@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}编辑回复 · 小站论坛{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h2>✏️ 编辑回复</h2>
+  <form method="post">
+    <div class="image-tools">
+      <label>回复内容</label>
+      <textarea id="reply-content" name="content" rows="8" required>{{ r.content }}</textarea>
+      <div class="editor-tools">
+        <button type="button" class="tool-btn insert-image-btn">🖼 插图</button>
+        <button type="button" class="tool-btn emoji-btn">😀 表情</button>
+        <input type="file" class="image-input" accept="image/*" hidden>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">保存修改</button>
+      <a class="btn-ghost" href="{{ url_for('thread', tid=r.thread_id) }}#reply-{{ r.id }}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
