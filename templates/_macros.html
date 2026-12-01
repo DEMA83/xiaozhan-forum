@@ -1,0 +1,8 @@
+{# 通用头像组件：自定义图片 > emoji > 匿名 > 首字 #}
+{% macro avatar(name, emoji='', file='', size='md') -%}
+{%- if file -%}
+<img class="avatar {{ size }} av-img" src="{{ url_for('static', filename='uploads/' ~ file) }}" alt="{{ name }}" title="{{ name }}" loading="lazy">
+{%- else -%}
+<span class="avatar {{ size }} {{ name | avatar_color }}" title="{{ name }}">{% if emoji %}{{ emoji }}{% elif name and name.startswith('匿名') %}匿{% elif name %}{{ name[0] }}{% else %}?{% endif %}</span>
+{%- endif -%}
+{%- endmacro %}
