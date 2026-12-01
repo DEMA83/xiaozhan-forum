@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}搜索记录 · 小站论坛{% endblock %}
+{% block content %}
+<h2 class="page-title">🔍 我的搜索记录</h2>
+<p class="hint">这里保存你最近搜索过的关键词，最多 50 条。</p>
+<section class="card search-history-list">
+  {% for row in rows %}
+  <div class="search-row">
+    <a href="{{ url_for('index', q=row.keyword) }}">{{ row.keyword }}</a>
+    <span class="meta">{{ row.cnt }} 次 · {{ row.last_at | fmt_time }}</span>
+  </div>
+  {% else %}
+  <p class="empty">还没有搜索记录</p>
+  {% endfor %}
+</section>
+{% if rows %}
+<div class="form-actions">
+  <form method="post" action="{{ url_for('search_history_clear') }}" onsubmit="return confirm('确定清空所有搜索记录吗？')">
+    <button type="submit" class="btn-ghost">清空记录</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
